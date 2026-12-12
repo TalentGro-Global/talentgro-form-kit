@@ -1,0 +1,208 @@
+/*
+ * Form Kit (owner-approved round 16, 11 Dec 2026): style "Crisp White".
+ * Tokens for every form on talentg.io. Components: src/.
+ * Light first; `.dark` keeps it readable.
+ */
+:root {
+  --fk-panel: #ffffff;
+  --fk-field: #ffffff;
+  --fk-page: #e8e9ed;
+  --fk-bg: #f7f8fa;
+  --fk-tx: #101828;
+  --fk-tx2: #667085;
+  --fk-tx3: #98a2b3;
+  --fk-lab: #344054;
+  --fk-ph: #98a2b3;
+  --fk-rule: #eaecf0;
+  --fk-line: #d0d5dd;
+  /* Control edges (checkbox, radio, empty star): 3.71:1 on --fk-panel (WCAG 1.4.11 needs 3:1). */
+  --fk-ctl: #7d8596;
+  /* Rating stars: yellow, never orange (owner, round 18). */
+  --fk-star: #fdb022;
+  --fk-star-edge: #e5a000;
+  /* Switch off: a filled grey track, no outline (owner, round 19). Disabled: lighter. */
+  --fk-switch-off: #d0d5dd;
+  --fk-switch-dis: #eaecf0;
+  /* Day numbers on the date range band: 4.93:1 on --fk-or-tint2 (--fk-or-ink is 4.28:1 there). */
+  --fk-band-ink: #b83704;
+  --fk-am-ink: #b54708;
+  --fk-hover: #f2f4f7;
+  --fk-or: #ef4807;
+  --fk-or-hover: #e44306;
+  --fk-or-off: #f8bca2;
+  --fk-or-ink: #c93c05;
+  --fk-or-tint: #fff4ee;
+  --fk-or-tint2: #ffe7da;
+  --fk-rd: #f04438;
+  --fk-rd-ink: #b42318;
+  --fk-rd-tint: #fef3f2;
+  --fk-gr: #2f7d0b;
+  --fk-gr-tint: #eef8e8;
+  --fk-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --fk-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --fk-shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05), 0 20px 40px -12px rgba(16, 24, 40, 0.16);
+  --fk-shadow-box: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --fk-shadow-menu: 0 18px 44px rgba(16, 24, 40, 0.16);
+  --fk-pad: 20px;
+}
+@media (min-width: 640px) {
+  :root {
+    --fk-pad: 32px;
+  }
+}
+.dark {
+  --fk-panel: #1d1f23;
+  --fk-field: #23252a;
+  --fk-page: #141518;
+  --fk-bg: #191a1e;
+  --fk-tx: #f2f4f7;
+  --fk-tx2: #a4a7ae;
+  --fk-tx3: #80848c;
+  --fk-lab: #cecfd2;
+  --fk-ph: #6e727a;
+  --fk-rule: #30333a;
+  --fk-line: #474a52;
+  /* 4.40:1 on the dark panel, 4.09:1 on the dark field. */
+  --fk-ctl: #80848c;
+  --fk-star: #e8a33a;
+  --fk-star-edge: #c98a1f;
+  --fk-switch-off: #4b4f58;
+  --fk-switch-dis: #30333a;
+  --fk-band-ink: #ff8a5c;
+  --fk-am-ink: #fdb022;
+  --fk-hover: #2a2d33;
+  --fk-or-off: #7a3a20;
+  --fk-or-ink: #ff8a5c;
+  --fk-or-tint: #3a2418;
+  --fk-or-tint2: #4a2a1b;
+  --fk-rd-ink: #ff8a80;
+  --fk-rd-tint: #3a1c1a;
+  --fk-gr: #7bd24f;
+  --fk-gr-tint: #1f2c18;
+}
+
+/* A box scrolled into view keeps clear of a sticky header and footer. */
+.fk-input,
+[data-kit-field] button[role="combobox"] {
+  scroll-margin-block: 24px 112px;
+}
+
+/* Inputs: the short grey hint inside each box. */
+.fk-input::placeholder {
+  color: var(--fk-ph);
+  opacity: 1;
+}
+
+/* Errors: a small shake (owner rule), never with reduced motion. */
+@keyframes fk-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fk-shake {
+    animation: fk-shake 0.32s var(--fk-ease);
+  }
+}
+
+/* Menus: one set everywhere. Thin light scrollbar, rows 38 px. */
+@keyframes fk-menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fk-menu-in-up {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fk-menu { animation: fk-menu-in 0.16s var(--fk-ease); transform-origin: top; }
+  .fk-menu[data-side="top"] { animation-name: fk-menu-in-up; transform-origin: bottom; }
+}
+.fk-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--fk-line) transparent;
+  overscroll-behavior: contain;
+}
+.fk-scroll::-webkit-scrollbar { width: 6px; }
+.fk-scroll::-webkit-scrollbar-thumb { background: var(--fk-line); border-radius: 3px; }
+
+/* Thanks tick: draws once. */
+@keyframes fk-tick-draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+@keyframes fk-tick-pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  .fk-tick { animation: fk-tick-pop 0.4s var(--fk-ease) both; }
+  .fk-tick path { stroke-dasharray: 24; animation: fk-tick-draw 0.4s 0.15s var(--fk-ease) both; }
+}
+
+/* Calendar day grid */
+.fk-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+/* Range: days edge to edge, so the band between start and end is one piece. */
+.fk-cal-grid.fk-cal-band { column-gap: 0; }
+
+/* Checkbox: the tick grows in with a spring, and one orange ripple when it
+   becomes ticked (approved kit "Tick with ripple"). `data-pop` is set only by a
+   real change, never on page load. Off with reduced motion. */
+.fk-cb-tick {
+  opacity: 0;
+  transform: scale(0.4);
+}
+.fk-cb input:checked ~ .fk-cb-tick {
+  opacity: 1;
+  transform: scale(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fk-cb-tick { transition: opacity 0.15s, transform 0.3s var(--fk-spring); }
+  .fk-ripple[data-pop="on"]::after {
+    content: "";
+    position: absolute;
+    inset: -1.5px;
+    border-radius: inherit;
+    pointer-events: none;
+    animation: fk-ring 0.6s ease-out;
+  }
+}
+@keyframes fk-ring {
+  from { box-shadow: 0 0 0 0 rgba(239, 72, 7, 0.42); }
+  to { box-shadow: 0 0 0 20px rgba(239, 72, 7, 0); }
+}
+
+/* Rating: a small pop on pick. */
+@keyframes fk-star-pop { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  .fk-star-pop { animation: fk-star-pop 0.32s var(--fk-spring); }
+}
+
+/* Long answer: grows with the text (3 to about 10 lines), then scrolls.
+   Browsers without field-sizing get the same from a small script. */
+.fk-grow {
+  field-sizing: content;
+  min-height: calc(3lh + 20px);
+  max-height: calc(10lh + 20px);
+  overflow-y: hidden;
+}
+.fk-grow[data-full="true"] { overflow-y: auto; }
+
+/* Slider: the native range input in kit colours. */
+.fk-range { -webkit-appearance: none; appearance: none; background: transparent; height: 44px; width: 100%; cursor: pointer; }
+.fk-range:focus { outline: none; }
+.fk-range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: transparent; }
+.fk-range::-moz-range-track { height: 6px; border-radius: 3px; background: transparent; }
+.fk-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; pointer-events: auto;
+  width: 24px; height: 24px; margin-top: -9px; border-radius: 9999px;
+  background: #fff; border: 2px solid var(--fk-or); box-shadow: 0 1px 3px rgba(16, 24, 40, 0.2);
+}
+.fk-range::-moz-range-thumb {
+  pointer-events: auto; width: 20px; height: 20px; border-radius: 9999px;
+  background: #fff; border: 2px solid var(--fk-or); box-shadow: 0 1px 3px rgba(16, 24, 40, 0.2);
+}
+.fk-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(239, 72, 7, 0.24); }
+.fk-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px rgba(239, 72, 7, 0.24); }
+.fk-range:disabled { cursor: not-allowed; }
+/* Two handles: both inputs sit on one track; only the thumbs take the pointer. */
+.fk-range-dual { pointer-events: none; position: absolute; inset: 0; }
+
+/* Upload progress bar */
+@keyframes fk-indet { from { transform: translateX(-100%); } to { transform: translateX(250%); } }

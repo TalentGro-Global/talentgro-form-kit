@@ -1,0 +1,96 @@
+name: Publish to npm
+
+# Publishes @talentgro/form-kit to npmjs.com. Started by hand only: Actions ->
+# "Publish to npm" -> Run workflow, on main after the version bump is merged.
+# Never on a push or a PR, so nothing is published by accident.
+#
+# How it signs in: npm trusted publishing (OIDC). npm trusts this exact file
+# (publish.yml) in this repo, set once on npmjs.com under the package's
+# Settings, Trusted Publisher. There is NO npm token secret. Releases carry
+# provenance (npm shows where and how each version was built).
+#
+# Runner: GitHub's ubuntu-latest. npm trusted publishing accepts only
+# GitHub-hosted runners; they are free for public repos.
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build, test and publish @talentgro/form-kit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: 'pnpm'
+          registry-url: 'https://registry.npmjs.org'
+      # Trusted publishing needs npm CLI 11.5.1 or newer. Pinned, not "latest".
+      - name: npm CLI for trusted publishing
+        run: npm install -g npm@11.21.3
+      - name: Install
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Lint and types
+        run: pnpm lint && pnpm typecheck
+      - name: Test
+        run: pnpm test
+      - name: Build
+        run: pnpm build
+      - name: Pack
+        id: pack
+        run: |
+          pnpm pack
+          TARBALL="$(ls talentgro-form-kit-*.tgz | head -n 1)"
+          VERSION="$(node -p "require('./package.json').version")"
+          echo "tarball=$TARBALL" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Packed $TARBALL (version $VERSION):"
+          tar -tzf "$TARBALL"
+      # Proves on every run that npm still trusts this workflow, even when the
+      # version is already on npm and nothing is published. It is the same
+      # sign-in npm publish uses (GitHub OIDC token exchanged at npm). The
+      # short-lived npm token it gets back is never printed or used.
+      - name: Check the npm trusted publisher link
+        run: |
+          node --input-type=module -e '
+            const req = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+            req.searchParams.set("audience", "npm:registry.npmjs.org");
+            const id = await fetch(req, { headers: { Authorization: `Bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` } });
+            const idBody = await id.json().catch(() => ({}));
+            if (!id.ok || !idBody.value) {
+              console.log("::error::GitHub gave no sign-in token. The job needs permissions: id-token: write.");
+              process.exit(1);
+            }
+            const ex = await fetch("https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/@talentgro%2fform-kit", {
+              method: "POST",
+              headers: { Authorization: `Bearer ${idBody.value}` },
+            });
+            const body = await ex.json().catch(() => ({}));
+            if (!ex.ok || !body.token) {
+              console.log(`::error::npm refused the sign-in (HTTP ${ex.status}: ${body.message ?? body.error ?? "no message"}). On npmjs.com, @talentgro/form-kit, Settings, Trusted Publisher must list GitHub Actions, TalentGro-Global/talentgro-form-kit, publish.yml, no environment.`);
+              process.exit(1);
+            }
+            console.log("npm trusts this workflow: the trusted publisher link works.");
+          '
+      - name: Publish (skip when this version is already on npm)
+        env:
+          VERSION: ${{ steps.pack.outputs.version }}
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+        run: |
+          if npm view "@talentgro/form-kit@$VERSION" version >/dev/null 2>&1; then
+            echo "::notice::@talentgro/form-kit@$VERSION is already on npm. Nothing published. Bump \"version\" in package.json, merge, then run this again."
+            exit 0
+          fi
+          npm publish "$TARBALL" --access public --provenance
+          echo "::notice::Published @talentgro/form-kit@$VERSION"
