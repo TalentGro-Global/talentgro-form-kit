@@ -1,6 +1,8 @@
 name: CI
 
-# Lint, type check, tests and the build on every pull request and on main.
+# Lint, type check, tests and the build of both packages (@talentgro/form-kit
+# at the repo root, @talentgro/data-grid in packages/data-grid) on every pull
+# request and on main.
 # Public repo: GitHub's standard runners are free here.
 
 on:
@@ -17,7 +19,7 @@ concurrency:
 
 jobs:
   check:
-    name: Lint, types, tests, build
+    name: Lint, types, tests, build (form kit)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -32,3 +34,22 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+  data-grid:
+    name: Lint, types, tests, build (data grid)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm --filter @talentgro/data-grid lint
+      - run: pnpm --filter @talentgro/data-grid typecheck
+      - run: pnpm --filter @talentgro/data-grid test
+      - run: pnpm --filter @talentgro/data-grid build
+      # The demo page must keep building (it is not published).
+      - run: pnpm --filter @talentgro/data-grid demo:build

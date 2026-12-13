@@ -1,0 +1,29 @@
+/*
+ * Optional, for apps on Tailwind 4: the grid's tokens as utilities, so an
+ * app's own cells can write `bg-grid-selected` or `text-grid-meta` and follow
+ * light and dark with the grid. The grid itself does not need Tailwind.
+ *
+ *   @import "tailwindcss";
+ *   @import "@talentgro/data-grid/styles.css";
+ *   @import "@talentgro/data-grid/tailwind.css";
+ *
+ * `@theme inline` makes each utility read the variable where it is used, so it
+ * follows the dark class.
+ */
+@theme inline {
+  --color-grid: var(--tg-grid-bg);
+  --color-grid-page: var(--tg-grid-page-bg);
+  --color-grid-header: var(--tg-grid-header-bg);
+  --color-grid-hover: var(--tg-grid-row-hover);
+  --color-grid-selected: var(--tg-grid-row-selected);
+  --color-grid-border: var(--tg-grid-border);
+  --color-grid-border-subtle: var(--tg-grid-border-subtle);
+  --color-grid-text: var(--tg-grid-text);
+  --color-grid-secondary: var(--tg-grid-text-secondary);
+  --color-grid-meta: var(--tg-grid-text-meta);
+  --color-grid-accent: var(--tg-grid-accent);
+  --color-grid-accent-ink: var(--tg-grid-accent-ink);
+  --color-grid-danger: var(--tg-grid-danger);
+  --radius-grid: var(--tg-grid-radius);
+  --radius-grid-control: var(--tg-grid-radius-control);
+}

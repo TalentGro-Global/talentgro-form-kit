@@ -7,7 +7,9 @@ This repo is PUBLIC. Anything committed here can be read by anyone.
 - Commits use the GitHub noreply address set in this clone's git config,
   never a real email.
 - pnpm only. Checks before a PR: `pnpm lint`, `pnpm typecheck`, `pnpm test`,
-  `pnpm build` (CI runs the same).
+  `pnpm build` (CI runs the same). The table package lives in
+  `packages/data-grid` (its own README and rules); check it with
+  `pnpm --filter @talentgro/data-grid lint|typecheck|test|build`.
 - Branch + PR into `main`; merge only when CI is green. Name branches in full
   words (`date-picker-keyboard-fix`, not `dpk-fix`).
 - The look is approved and final: change it only when the owner asks. The

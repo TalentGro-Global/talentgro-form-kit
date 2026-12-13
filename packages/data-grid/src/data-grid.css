@@ -1,0 +1,1575 @@
+/*
+ * @talentgro/data-grid styles: the owner-approved design F (13 Dec 2026).
+ * Import once: `import "@talentgro/data-grid/styles.css"`. No Tailwind needed.
+ *
+ * Tokens: every colour, size and font is a --tg-grid-* variable. Each one
+ * falls back to the TalentGro host token (--surface-card, --orange-action ...)
+ * and then to a literal, so the grid looks right in TalentGro apps with no
+ * setup and can be re-skinned anywhere by setting either.
+ *
+ * Light by default, even on a dark device. Dark mode: a `dark` class (or
+ * data-theme="...-dark") on any parent, usually <html> or <body>. To follow the
+ * device setting instead, put `tg-grid-auto` on a parent.
+ *
+ * Popups (menus, the filter sheet, dialogs) render at the end of <body>; they
+ * carry `tg-grid-layer` so the same tokens reach them.
+ *
+ * House rules: 14 px text, 13 px meta, nothing at 12 px, no uppercase labels,
+ * orange #ef4807 for active states and the keyboard focus ring, soft paper
+ * surfaces (never pure white or black), thin soft borders on every cell,
+ * 44 px touch targets on phones, motion off with reduced motion.
+ */
+
+/* ------------------------------------------------------------------ tokens: light */
+.tg-grid,
+.tg-grid-layer {
+  --tg-grid-font: var(--font-sans, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+  --tg-grid-font-size: 14px;
+  --tg-grid-font-size-secondary: 13px;
+  --tg-grid-page-bg: var(--surface-page, #f3f3f1);
+  --tg-grid-bg: var(--surface-card, #fcfcfa);
+  --tg-grid-raised: var(--surface-raised, #fefefc);
+  --tg-grid-header-bg: var(--surface-card, #fcfcfa);
+  --tg-grid-subtle: var(--surface-subtle, #f5f5f3);
+  --tg-grid-row-hover: var(--surface-hover, #f1f1ee);
+  --tg-grid-row-selected: var(--orange-tint, #fff3ec);
+  --tg-grid-row-selected-hover: var(--orange-tint-hover, #ffe9dd);
+  --tg-grid-border: var(--border-default, #e3e3e0);
+  --tg-grid-border-subtle: var(--border-subtle, #ececea);
+  --tg-grid-border-strong: var(--border-strong, #d6d6d2);
+  --tg-grid-text: var(--ink-primary, #17181a);
+  --tg-grid-text-secondary: var(--ink-secondary, #505155);
+  --tg-grid-text-meta: var(--ink-meta, #6b6c70);
+  --tg-grid-accent: var(--orange-action, #ef4807);
+  --tg-grid-accent-ink: var(--orange-ink, #c93c05);
+  --tg-grid-accent-border: var(--orange-border, #fbd3c0);
+  --tg-grid-on-accent: var(--on-orange, #fffdfb);
+  --tg-grid-checkbox-border: var(--border-control, #8a8b8f);
+  --tg-grid-focus-ring: var(--focus-ring, #ef4807);
+  --tg-grid-focus-field: var(--focus-field, #0a89c9);
+  --tg-grid-danger: var(--red-ink, #b4233c);
+  /* Own value, not the host's: white words on it pass 4.5 : 1. */
+  --tg-grid-danger-fill: #b91c30;
+  --tg-grid-danger-tint: var(--red-tint, #fdedef);
+  --tg-grid-info-ink: var(--sky-ink, #0369a1);
+  --tg-grid-info-tint: var(--sky-tint, #e6f4fd);
+  --tg-grid-success-ink: var(--green-ink, #2f7d0b);
+  --tg-grid-success-tint: var(--green-tint, #ecf8e4);
+  --tg-grid-warning-ink: var(--amber-ink, #a14a07);
+  --tg-grid-warning-tint: var(--amber-tint, #fff6e0);
+  --tg-grid-violet-ink: var(--violet-ink, #5b3fc4);
+  --tg-grid-violet-tint: var(--violet-tint, #f1edff);
+  --tg-grid-scrim: var(--scrim, rgba(28, 25, 23, 0.32));
+  --tg-grid-shadow-popover: var(--shadow-popover, 0 16px 40px -8px rgba(28, 25, 23, 0.16), 0 2px 6px rgba(28, 25, 23, 0.06));
+  --tg-grid-shadow-bar: var(--shadow-bar, 0 12px 32px -8px rgba(28, 25, 23, 0.22), 0 2px 6px rgba(28, 25, 23, 0.08));
+  --tg-grid-edge-shadow: rgba(28, 25, 23, 0.22);
+  --tg-grid-bone: #ebeae6;
+  --tg-grid-bone-shine: #e1e0dc;
+  --tg-grid-radius: 10px;
+  --tg-grid-radius-control: 8px;
+  --tg-grid-row-height: 40px;
+  --tg-grid-header-height: 40px;
+  --tg-grid-cell-padding-x: 14px;
+  --tg-grid-control-height: 34px;
+  --tg-grid-gutter: 20px;
+  --tg-grid-bar-room: 72px;
+  --tg-grid-motion: 160ms;
+  --tg-grid-z-header: 3;
+  --tg-grid-z-pinned: 1;
+  --tg-grid-z-bar: 20;
+  --tg-grid-z-popup: 90;
+  --tg-grid-z-sheet: 60;
+  --tg-grid-z-dialog: 70;
+  color-scheme: light;
+}
+
+/* ------------------------------------------------------------------ tokens: dark (dimmed charcoal, never black) */
+:where(.dark, .tg-grid-dark, [data-theme$='-dark']) :is(.tg-grid, .tg-grid-layer),
+:is(.tg-grid, .tg-grid-layer):where(.dark, .tg-grid-dark) {
+  --tg-grid-page-bg: var(--surface-page, #1f1d1b);
+  --tg-grid-bg: var(--surface-card, #262321);
+  --tg-grid-raised: var(--surface-raised, #2f2c29);
+  --tg-grid-header-bg: var(--surface-card, #262321);
+  --tg-grid-subtle: var(--surface-subtle, #2b2826);
+  --tg-grid-row-hover: var(--surface-hover, #302d2a);
+  --tg-grid-row-selected: var(--orange-tint, #3b2c24);
+  --tg-grid-row-selected-hover: var(--orange-tint-hover, #45322a);
+  --tg-grid-border: var(--border-default, #3b3733);
+  --tg-grid-border-subtle: var(--border-subtle, #34302d);
+  --tg-grid-border-strong: var(--border-strong, #4b4641);
+  --tg-grid-text: var(--ink-primary, #ece9e5);
+  --tg-grid-text-secondary: var(--ink-secondary, #cfc9c3);
+  --tg-grid-text-meta: var(--ink-meta, #aaa29b);
+  --tg-grid-accent-ink: var(--orange-ink, #ff8a5b);
+  --tg-grid-accent-border: var(--orange-border, #7c3412);
+  --tg-grid-checkbox-border: var(--border-control, #8a837d);
+  --tg-grid-focus-field: var(--focus-field, #38bdf8);
+  --tg-grid-danger: var(--red-ink, #fca5a5);
+  --tg-grid-danger-fill: #b42318;
+  --tg-grid-danger-tint: var(--red-tint, #442a29);
+  --tg-grid-info-ink: var(--sky-ink, #7dd3fc);
+  --tg-grid-info-tint: var(--sky-tint, #243841);
+  --tg-grid-success-ink: var(--green-ink, #86d65a);
+  --tg-grid-success-tint: var(--green-tint, #2c3921);
+  --tg-grid-warning-ink: var(--amber-ink, #fcd34d);
+  --tg-grid-warning-tint: var(--amber-tint, #413420);
+  --tg-grid-violet-ink: var(--violet-ink, #c4b5fd);
+  --tg-grid-violet-tint: var(--violet-tint, #312a45);
+  --tg-grid-scrim: var(--scrim, rgba(10, 9, 8, 0.6));
+  --tg-grid-shadow-popover: var(--shadow-popover, 0 16px 40px -8px rgba(10, 9, 8, 0.7), 0 2px 6px rgba(10, 9, 8, 0.5));
+  --tg-grid-shadow-bar: var(--shadow-bar, 0 16px 40px -8px rgba(10, 9, 8, 0.8), 0 2px 6px rgba(10, 9, 8, 0.5));
+  --tg-grid-edge-shadow: rgba(10, 9, 8, 0.55);
+  --tg-grid-bone: #2f2c29;
+  --tg-grid-bone-shine: #3a3633;
+  color-scheme: dark;
+}
+
+/* Follow the device setting only where the app asks for it (`tg-grid-auto` on a parent). */
+@media (prefers-color-scheme: dark) {
+  .tg-grid-auto:not(.light) :is(.tg-grid, .tg-grid-layer) {
+    --tg-grid-page-bg: var(--surface-page, #1f1d1b);
+    --tg-grid-bg: var(--surface-card, #262321);
+    --tg-grid-raised: var(--surface-raised, #2f2c29);
+    --tg-grid-header-bg: var(--surface-card, #262321);
+    --tg-grid-subtle: var(--surface-subtle, #2b2826);
+    --tg-grid-row-hover: var(--surface-hover, #302d2a);
+    --tg-grid-row-selected: var(--orange-tint, #3b2c24);
+    --tg-grid-row-selected-hover: var(--orange-tint-hover, #45322a);
+    --tg-grid-border: var(--border-default, #3b3733);
+    --tg-grid-border-subtle: var(--border-subtle, #34302d);
+    --tg-grid-border-strong: var(--border-strong, #4b4641);
+    --tg-grid-text: var(--ink-primary, #ece9e5);
+    --tg-grid-text-secondary: var(--ink-secondary, #cfc9c3);
+    --tg-grid-text-meta: var(--ink-meta, #aaa29b);
+    --tg-grid-accent-ink: var(--orange-ink, #ff8a5b);
+    --tg-grid-accent-border: var(--orange-border, #7c3412);
+    --tg-grid-danger: var(--red-ink, #fca5a5);
+    --tg-grid-danger-tint: var(--red-tint, #442a29);
+    --tg-grid-bone: #2f2c29;
+    --tg-grid-bone-shine: #3a3633;
+    color-scheme: dark;
+  }
+}
+
+/* Roomy rows: a code option only (`density="comfortable"`), no switch on screen. */
+.tg-grid[data-density='comfortable'] {
+  --tg-grid-row-height: 52px;
+  --tg-grid-header-height: 44px;
+}
+.tg-grid[data-phone] {
+  --tg-grid-row-height: 48px;
+  --tg-grid-header-height: 44px;
+  --tg-grid-gutter: 12px;
+}
+.tg-grid[data-phone][data-density='comfortable'] {
+  --tg-grid-row-height: 56px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-grid,
+  .tg-grid-layer {
+    --tg-grid-motion: 0ms;
+  }
+}
+
+/* ------------------------------------------------------------------ base */
+.tg-grid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  font-family: var(--tg-grid-font);
+  font-size: var(--tg-grid-font-size);
+  line-height: 1.43;
+  color: var(--tg-grid-text);
+  background: var(--tg-grid-page-bg);
+  -webkit-font-smoothing: antialiased;
+}
+.tg-grid *,
+.tg-grid-layer,
+.tg-grid-layer * {
+  box-sizing: border-box;
+}
+.tg-grid-layer {
+  font-family: var(--tg-grid-font);
+  font-size: var(--tg-grid-font-size);
+  line-height: 1.43;
+  color: var(--tg-grid-text);
+}
+/* Resets at zero weight (:where), so every .tgg-* rule below wins over them. */
+:where(.tg-grid, .tg-grid-layer) button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+:where(.tg-grid, .tg-grid-layer) button:disabled {
+  cursor: not-allowed;
+}
+:where(.tg-grid, .tg-grid-layer) :focus-visible {
+  outline: 2px solid var(--tg-grid-focus-ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.tgg-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------------ top bar */
+.tgg-topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 60px;
+  padding: 0 var(--tg-grid-gutter);
+  flex: none;
+}
+.tgg-title {
+  margin: 0 6px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.tgg-title-count {
+  margin-left: 8px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--tg-grid-text-meta);
+  font-variant-numeric: tabular-nums;
+}
+.tgg-spacer-flex {
+  flex: 1;
+}
+.tgg-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tgg-phone-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 var(--tg-grid-gutter) 10px;
+  flex: none;
+}
+
+/* ------------------------------------------------------------------ buttons */
+.tgg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--tg-grid-control-height);
+  padding: 0 12px;
+  border-radius: var(--tg-grid-radius-control);
+  border: 1px solid var(--tg-grid-border);
+  background: var(--tg-grid-bg);
+  color: var(--tg-grid-text);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background var(--tg-grid-motion) ease,
+    border-color var(--tg-grid-motion) ease;
+}
+.tgg-btn:hover:not(:disabled) {
+  background: var(--tg-grid-row-hover);
+  border-color: var(--tg-grid-border-strong);
+}
+.tgg-btn[data-popup-open] {
+  background: var(--tg-grid-row-hover);
+}
+.tgg-btn[data-active] {
+  border-color: var(--tg-grid-accent-border);
+  background: var(--tg-grid-row-selected);
+  color: var(--tg-grid-accent-ink);
+}
+.tgg-btn-ghost {
+  border-color: transparent;
+  background: transparent;
+}
+.tgg-btn-ghost:hover:not(:disabled) {
+  border-color: transparent;
+}
+.tgg-btn-icon {
+  width: var(--tg-grid-control-height);
+  padding: 0;
+  justify-content: center;
+}
+.tgg-btn-primary {
+  border-color: #d94106;
+  color: var(--tg-grid-on-accent);
+  background: linear-gradient(180deg, #f45a1e 0%, var(--tg-grid-accent) 55%, #e44306 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 1px 2px rgba(150, 40, 0, 0.18);
+}
+.tgg-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #f2541a 0%, #e64405 60%, #d93f05 100%);
+  border-color: #c93c05;
+}
+.tgg-btn-primary:disabled {
+  background: var(--tg-grid-subtle);
+  border-color: var(--tg-grid-border);
+  color: var(--tg-grid-text-meta);
+  box-shadow: none;
+}
+.tgg-btn-danger {
+  background: var(--tg-grid-danger-fill);
+  border-color: var(--tg-grid-danger-fill);
+  color: #fffdfb;
+}
+.tgg-btn-danger:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+.tgg-btn:disabled:not(.tgg-btn-primary) {
+  opacity: 0.55;
+}
+.tgg-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--tg-grid-accent);
+  color: var(--tg-grid-on-accent);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.tgg-link {
+  border: 0;
+  background: none;
+  padding: 4px 6px;
+  border-radius: 6px;
+  color: var(--tg-grid-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.tgg-link:hover {
+  color: var(--tg-grid-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------ search */
+.tgg-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--tg-grid-control-height);
+  width: 260px;
+  min-width: 0;
+  border: 1px solid var(--tg-grid-border);
+  border-radius: var(--tg-grid-radius-control);
+  background: var(--tg-grid-bg);
+  transition:
+    border-color var(--tg-grid-motion) ease,
+    box-shadow var(--tg-grid-motion) ease;
+}
+.tgg-search:hover {
+  border-color: var(--tg-grid-border-strong);
+}
+.tgg-search:focus-within {
+  border-color: var(--tg-grid-focus-field);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tg-grid-focus-field) 22%, transparent);
+}
+.tgg-search > svg {
+  position: absolute;
+  left: 10px;
+  color: var(--tg-grid-text-meta);
+  pointer-events: none;
+}
+.tgg-search input {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  outline: none;
+  padding: 0 30px 0 34px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--tg-grid-text);
+}
+.tgg-search input::placeholder {
+  color: var(--tg-grid-text-meta);
+}
+.tgg-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  display: none;
+}
+.tgg-search-clear {
+  position: absolute;
+  right: 4px;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  color: var(--tg-grid-text-meta);
+}
+.tgg-search-clear:hover {
+  background: var(--tg-grid-row-hover);
+  color: var(--tg-grid-text);
+}
+
+/* ------------------------------------------------------------------ quick filter + chips */
+.tgg-qf {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--tg-grid-control-height);
+  padding: 0 10px 0 12px;
+  border-radius: var(--tg-grid-radius-control);
+  border: 1px dashed var(--tg-grid-border-strong);
+  background: transparent;
+  font-size: 14px;
+  color: var(--tg-grid-text-secondary);
+  white-space: nowrap;
+}
+.tgg-qf:hover,
+.tgg-qf[data-popup-open] {
+  background: var(--tg-grid-row-hover);
+  color: var(--tg-grid-text);
+}
+.tgg-qf[data-active] {
+  border-style: solid;
+  border-color: var(--tg-grid-accent-border);
+  background: var(--tg-grid-row-selected);
+  color: var(--tg-grid-accent-ink);
+}
+.tgg-qf-value {
+  font-weight: 500;
+}
+.tgg-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 0 var(--tg-grid-gutter) 10px;
+  flex: none;
+}
+.tgg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 4px 0 10px;
+  border-radius: 999px;
+  background: var(--tg-grid-row-selected);
+  color: var(--tg-grid-accent-ink);
+  border: 1px solid var(--tg-grid-accent-border);
+  font-size: 13px;
+}
+.tgg-chip-key {
+  color: var(--tg-grid-text-secondary);
+}
+.tgg-chip button {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  display: grid;
+  place-items: center;
+}
+.tgg-chip button:hover {
+  background: color-mix(in srgb, var(--tg-grid-accent) 16%, transparent);
+}
+
+/* ------------------------------------------------------------------ the card and the table */
+.tgg-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  margin: 0 var(--tg-grid-gutter) 16px;
+  background: var(--tg-grid-bg);
+  border: 1px solid var(--tg-grid-border);
+  border-radius: var(--tg-grid-radius);
+  overflow: hidden;
+}
+.tgg-table-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  background: var(--tg-grid-bg);
+}
+.tgg-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--tg-grid-border-strong) 80%, transparent) transparent;
+}
+.tgg-scroll:focus-visible {
+  outline-offset: -2px;
+  border-radius: 0;
+}
+/* Room under the last row while the floating selection bar shows. */
+.tgg-scroll::after {
+  content: '';
+  display: block;
+  height: 0;
+}
+.tg-grid[data-selecting] .tgg-scroll::after {
+  height: var(--tg-grid-bar-room);
+}
+.tgg-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  min-width: 100%;
+}
+.tgg-table th,
+.tgg-table td {
+  padding: 0 var(--tg-grid-cell-padding-x);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--tg-grid-bg);
+  border-right: 1px solid var(--tg-grid-border-subtle);
+}
+.tgg-table th:last-child,
+.tgg-table td:last-child {
+  border-right: 0;
+}
+.tgg-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: var(--tg-grid-z-header);
+  height: var(--tg-grid-header-height);
+  background: var(--tg-grid-header-bg);
+  font-weight: 500;
+  color: var(--tg-grid-text-secondary);
+  border-bottom: 1px solid var(--tg-grid-border);
+}
+.tgg-table tbody td {
+  height: var(--tg-grid-row-height);
+  border-bottom: 1px solid var(--tg-grid-border-subtle);
+  transition: background-color var(--tg-grid-motion) ease;
+}
+.tgg-table tbody tr:hover td {
+  background: var(--tg-grid-row-hover);
+}
+.tgg-table tbody tr[data-selected] td {
+  background: var(--tg-grid-row-selected);
+}
+.tgg-table tbody tr[data-selected]:hover td {
+  background: var(--tg-grid-row-selected-hover);
+}
+.tgg-table tbody tr[data-clickable] {
+  cursor: pointer;
+}
+.tgg-table [data-numeric] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.tgg-table .tgg-spacer td,
+.tgg-table .tgg-spacer:hover td {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+/* Pinned columns: sticky, with a line on their edge and a soft shadow while columns hide behind them. */
+.tgg-table .tgg-pin {
+  position: sticky;
+  z-index: var(--tg-grid-z-pinned);
+}
+.tgg-table thead th.tgg-pin {
+  z-index: calc(var(--tg-grid-z-header) + 1);
+}
+.tgg-table .tgg-pin-start {
+  box-shadow: 1px 0 0 var(--tg-grid-border);
+  border-right: 0;
+}
+.tgg-table .tgg-pin-end {
+  box-shadow: -1px 0 0 var(--tg-grid-border);
+  border-right: 0;
+}
+.tgg-scroll[data-scrolled] .tgg-table .tgg-pin-start {
+  box-shadow:
+    1px 0 0 var(--tg-grid-border),
+    10px 0 14px -8px var(--tg-grid-edge-shadow);
+}
+.tgg-scroll[data-more] .tgg-table .tgg-pin-end {
+  box-shadow:
+    -1px 0 0 var(--tg-grid-border),
+    -10px 0 14px -8px var(--tg-grid-edge-shadow);
+}
+.tgg-table .tgg-col-select {
+  padding: 0;
+}
+.tgg-table .tgg-col-actions {
+  padding: 0;
+  text-align: center;
+}
+.tgg-table[data-fetching] tbody {
+  opacity: 0.5;
+  transition: opacity var(--tg-grid-motion) ease;
+}
+
+/* Header cells */
+.tgg-th {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+}
+[data-numeric] > .tgg-th {
+  flex-direction: row-reverse;
+}
+.tgg-th-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tgg-th-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  min-width: 0;
+  margin: 0 -8px;
+  padding: 0 8px;
+  max-width: calc(100% + 16px);
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  font-weight: 500;
+  color: inherit;
+}
+.tgg-th-sort:hover {
+  background: color-mix(in srgb, var(--tg-grid-text) 6%, transparent);
+  color: var(--tg-grid-text);
+}
+.tgg-sort-icon {
+  flex: none;
+  color: var(--tg-grid-text-meta);
+  opacity: 0.7;
+}
+.tgg-th-sort[data-sorted] {
+  color: var(--tg-grid-text);
+}
+.tgg-th-sort[data-sorted] .tgg-sort-icon {
+  color: var(--tg-grid-accent-ink);
+  opacity: 1;
+}
+.tgg-th-menu {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--tg-grid-text-meta);
+  opacity: 0;
+  transition: opacity var(--tg-grid-motion) ease;
+}
+.tgg-table th:hover .tgg-th-menu,
+.tgg-th-menu[data-popup-open],
+.tgg-th-menu:focus-visible {
+  opacity: 1;
+}
+.tgg-th-menu:hover,
+.tgg-th-menu[data-popup-open] {
+  background: color-mix(in srgb, var(--tg-grid-text) 8%, transparent);
+  color: var(--tg-grid-text);
+}
+@media (hover: none) {
+  .tgg-th-menu {
+    opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------------------ checkbox (grey edge, orange when on, never black) */
+.tgg-cb {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1.5px solid var(--tg-grid-checkbox-border);
+  background: var(--tg-grid-bg) center / 12px 12px no-repeat;
+  cursor: pointer;
+  transition:
+    background-color var(--tg-grid-motion) ease,
+    border-color var(--tg-grid-motion) ease;
+}
+.tgg-cb:hover {
+  border-color: var(--tg-grid-accent);
+}
+.tgg-cb:checked,
+.tgg-cb:indeterminate {
+  background-color: var(--tg-grid-accent);
+  border-color: var(--tg-grid-accent);
+}
+.tgg-cb:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fffdfb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.2 5 8.6 9.6 3.6'/%3E%3C/svg%3E");
+}
+.tgg-cb:indeterminate {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fffdfb' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 6h6'/%3E%3C/svg%3E");
+}
+/* A mouse or touch click on a checkbox leaves no ring; the keyboard still gets it. */
+.tgg-cb[data-pointer-focus]:focus-visible {
+  outline: none;
+}
+/* The whole cell is the click target. */
+.tgg-cb-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: var(--tg-grid-row-height);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tg-grid[data-phone] .tgg-cb-cell {
+  min-height: 44px;
+}
+
+/* ------------------------------------------------------------------ cell helpers */
+.tgg-dash {
+  color: var(--tg-grid-text-meta);
+}
+.tgg-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.tgg-name-lines {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.tgg-name-sub {
+  font-size: var(--tg-grid-font-size-secondary);
+  color: var(--tg-grid-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tgg-name,
+.tgg-name-link {
+  font-weight: 500;
+  color: var(--tg-grid-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tgg-name-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  text-align: left;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+.tgg-name-link:hover {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--tg-grid-text) 45%, transparent);
+}
+.tgg-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.tg-grid[data-density='comfortable'] .tgg-avatar {
+  width: 28px;
+  height: 28px;
+}
+.tgg-avatar[data-hue='0'] {
+  background: var(--tg-grid-info-tint);
+  color: var(--tg-grid-info-ink);
+}
+.tgg-avatar[data-hue='1'] {
+  background: var(--tg-grid-success-tint);
+  color: var(--tg-grid-success-ink);
+}
+.tgg-avatar[data-hue='2'] {
+  background: var(--tg-grid-violet-tint);
+  color: var(--tg-grid-violet-ink);
+}
+.tgg-avatar[data-hue='3'] {
+  background: var(--tg-grid-warning-tint);
+  color: var(--tg-grid-warning-ink);
+}
+.tgg-avatar[data-hue='4'] {
+  background: var(--tg-grid-danger-tint);
+  color: var(--tg-grid-danger);
+}
+.tgg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--tg-grid-subtle);
+  color: var(--tg-grid-text-secondary);
+}
+.tgg-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+.tgg-badge[data-tone='info'] {
+  background: var(--tg-grid-info-tint);
+  color: var(--tg-grid-info-ink);
+}
+.tgg-badge[data-tone='warning'] {
+  background: var(--tg-grid-warning-tint);
+  color: var(--tg-grid-warning-ink);
+}
+.tgg-badge[data-tone='success'] {
+  background: var(--tg-grid-success-tint);
+  color: var(--tg-grid-success-ink);
+}
+.tgg-badge[data-tone='danger'] {
+  background: var(--tg-grid-danger-tint);
+  color: var(--tg-grid-danger);
+}
+.tgg-badge[data-tone='accent'] {
+  background: var(--tg-grid-row-selected);
+  color: var(--tg-grid-accent-ink);
+}
+.tgg-tags {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+.tgg-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  max-width: 100%;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  background: var(--tg-grid-subtle);
+  color: var(--tg-grid-text-secondary);
+  border: 1px solid var(--tg-grid-border-subtle);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 0 1 auto;
+}
+.tgg-tag-more {
+  flex: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tg-grid-text);
+}
+.tgg-tag-more:hover,
+.tgg-tag-more[data-popup-open] {
+  border-color: var(--tg-grid-border-strong);
+}
+.tgg-row-menu {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  display: inline-grid;
+  place-items: center;
+  color: var(--tg-grid-text-secondary);
+}
+.tgg-row-menu:hover,
+.tgg-row-menu[data-popup-open] {
+  background: color-mix(in srgb, var(--tg-grid-text) 8%, transparent);
+  color: var(--tg-grid-text);
+}
+
+/* ------------------------------------------------------------------ menus and popups (Base UI) */
+.tgg-positioner {
+  z-index: var(--tg-grid-z-popup);
+  outline: none;
+}
+.tgg-popup {
+  min-width: 200px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--tg-grid-raised);
+  color: var(--tg-grid-text);
+  border: 1px solid var(--tg-grid-border);
+  box-shadow: var(--tg-grid-shadow-popover);
+  outline: none;
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--tg-grid-motion) ease,
+    transform var(--tg-grid-motion) ease;
+}
+.tgg-popup-narrow {
+  min-width: 140px;
+}
+.tgg-popup[data-starting-style],
+.tgg-popup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.97);
+}
+.tgg-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+  color: var(--tg-grid-text);
+}
+.tgg-menu-item svg {
+  flex: none;
+  color: var(--tg-grid-text-secondary);
+}
+.tgg-menu-item[data-highlighted] {
+  background: var(--tg-grid-row-hover);
+}
+.tgg-menu-item[data-tone='danger'],
+.tgg-menu-item[data-tone='danger'] svg {
+  color: var(--tg-grid-danger);
+}
+.tgg-menu-tick {
+  margin-left: auto;
+  color: var(--tg-grid-accent-ink) !important;
+}
+.tgg-menu-check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1.5px solid var(--tg-grid-checkbox-border);
+}
+.tgg-menu-check[data-round] {
+  border-radius: 999px;
+}
+.tgg-menu-item[data-checked] .tgg-menu-check {
+  background: var(--tg-grid-accent);
+  border-color: var(--tg-grid-accent);
+}
+.tgg-menu-item[data-checked] .tgg-menu-check svg {
+  color: var(--tg-grid-on-accent);
+}
+.tgg-menu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--tg-grid-border-subtle);
+}
+.tgg-tip {
+  max-width: 260px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--tg-grid-raised);
+  color: var(--tg-grid-text);
+  border: 1px solid var(--tg-grid-border);
+  box-shadow: var(--tg-grid-shadow-popover);
+  font-size: 13px;
+  transition: opacity var(--tg-grid-motion) ease;
+}
+.tgg-tip[data-starting-style],
+.tgg-tip[data-ending-style] {
+  opacity: 0;
+}
+
+/* ------------------------------------------------------------------ filter sheet: right on laptop, bottom on phone */
+.tgg-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--tg-grid-z-sheet);
+  background: var(--tg-grid-scrim);
+  transition: opacity 200ms ease;
+}
+.tgg-backdrop[data-starting-style],
+.tgg-backdrop[data-ending-style] {
+  opacity: 0;
+}
+.tgg-backdrop-over {
+  z-index: var(--tg-grid-z-dialog);
+}
+.tgg-sheet {
+  position: fixed;
+  z-index: calc(var(--tg-grid-z-sheet) + 1);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 400px;
+  max-width: 100vw;
+  display: flex;
+  flex-direction: column;
+  background: var(--tg-grid-raised);
+  border-left: 1px solid var(--tg-grid-border);
+  box-shadow: var(--tg-grid-shadow-popover);
+  outline: none;
+  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tgg-sheet[data-starting-style],
+.tgg-sheet[data-ending-style] {
+  transform: translateX(100%);
+}
+.tgg-sheet-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 12px 0 20px;
+  border-bottom: 1px solid var(--tg-grid-border-subtle);
+  flex: none;
+}
+.tgg-sheet-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.tgg-sheet-body {
+  flex: 1;
+  overflow: auto;
+  padding: 0 20px 12px;
+}
+.tgg-sheet-foot {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 12px 20px;
+  border-top: 1px solid var(--tg-grid-border-subtle);
+  flex: none;
+}
+.tgg-fgroup {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--tg-grid-border-subtle);
+}
+.tgg-fgroup:last-child {
+  border-bottom: 0;
+}
+.tgg-fgroup-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tgg-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tgg-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tg-grid-control-height);
+  padding: 0 12px;
+  border-radius: var(--tg-grid-radius-control);
+  border: 1px solid var(--tg-grid-border);
+  background: var(--tg-grid-bg);
+  font-size: 14px;
+}
+.tgg-opt:hover {
+  border-color: var(--tg-grid-border-strong);
+  background: var(--tg-grid-row-hover);
+}
+.tgg-opt[aria-pressed='true'],
+.tgg-opt[aria-checked='true'] {
+  border-color: var(--tg-grid-accent-border);
+  background: var(--tg-grid-row-selected);
+  color: var(--tg-grid-accent-ink);
+  font-weight: 500;
+}
+.tgg-range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.tgg-range label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--tg-grid-text-secondary);
+}
+.tgg-range input {
+  height: var(--tg-grid-control-height);
+  padding: 0 10px;
+  border: 1px solid var(--tg-grid-border);
+  border-radius: var(--tg-grid-radius-control);
+  background: var(--tg-grid-bg);
+  color: var(--tg-grid-text);
+  font: inherit;
+  font-size: 14px;
+}
+.tgg-sheet[data-phone] {
+  top: auto;
+  left: 0;
+  width: 100%;
+  max-height: 86dvh;
+  border-left: 0;
+  border-top: 1px solid var(--tg-grid-border);
+  border-radius: 16px 16px 0 0;
+}
+.tgg-sheet[data-phone][data-starting-style],
+.tgg-sheet[data-phone][data-ending-style] {
+  transform: translateY(100%);
+}
+.tgg-sheet[data-phone] .tgg-sheet-head::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: 999px;
+  background: var(--tg-grid-border-strong);
+}
+.tgg-sheet[data-phone] .tgg-sheet-head {
+  padding: 0 6px 0 16px;
+}
+.tgg-sheet[data-phone] .tgg-sheet-body {
+  padding: 0 16px 12px;
+}
+.tgg-sheet[data-phone] .tgg-sheet-foot {
+  padding: 12px 16px;
+}
+.tgg-sheet[data-phone] .tgg-sheet-foot .tgg-btn {
+  flex: 1;
+  justify-content: center;
+  height: 44px;
+}
+.tgg-sheet[data-phone] .tgg-btn-icon {
+  width: 44px;
+  height: 44px;
+}
+.tgg-sheet[data-phone] .tgg-opt,
+.tgg-sheet[data-phone] .tgg-range input {
+  min-height: 44px;
+}
+
+/* ------------------------------------------------------------------ confirm dialog */
+.tgg-dialog {
+  position: fixed;
+  z-index: calc(var(--tg-grid-z-dialog) + 1);
+  top: 50%;
+  left: 50%;
+  width: 420px;
+  max-width: calc(100vw - 32px);
+  transform: translate(-50%, -50%);
+  padding: 20px;
+  border-radius: 14px;
+  background: var(--tg-grid-raised);
+  border: 1px solid var(--tg-grid-border);
+  box-shadow: var(--tg-grid-shadow-popover);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+.tgg-dialog[data-starting-style],
+.tgg-dialog[data-ending-style] {
+  opacity: 0;
+  transform: translate(-50%, -48%) scale(0.98);
+}
+.tgg-dialog-title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.tgg-dialog-body {
+  margin: 0 0 18px;
+  color: var(--tg-grid-text-secondary);
+}
+.tgg-dialog-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ------------------------------------------------------------------ pager */
+.tgg-pager {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 16px;
+  border-top: 1px solid var(--tg-grid-border);
+  background: var(--tg-grid-bg);
+  flex: none;
+}
+.tgg-showing {
+  color: var(--tg-grid-text-secondary);
+  font-size: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tgg-showing b {
+  color: var(--tg-grid-text);
+  font-weight: 500;
+}
+.tgg-pages {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+.tgg-page {
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 14px;
+  color: var(--tg-grid-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.tgg-page:hover:not(:disabled) {
+  background: var(--tg-grid-row-hover);
+  color: var(--tg-grid-text);
+}
+.tgg-page[aria-current='page'] {
+  border-color: var(--tg-grid-accent-border);
+  background: var(--tg-grid-row-selected);
+  color: var(--tg-grid-accent-ink);
+  font-weight: 600;
+}
+.tgg-page:disabled {
+  opacity: 0.4;
+}
+.tgg-page-gap {
+  width: 24px;
+  text-align: center;
+  color: var(--tg-grid-text-meta);
+}
+.tgg-page-of {
+  padding: 0 6px;
+  color: var(--tg-grid-text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tgg-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--tg-grid-border);
+  background: var(--tg-grid-bg);
+  font-size: 14px;
+  color: var(--tg-grid-text);
+  white-space: nowrap;
+}
+.tgg-select:hover {
+  border-color: var(--tg-grid-border-strong);
+}
+.tgg-select-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+}
+.tgg-select-item[data-highlighted] {
+  background: var(--tg-grid-row-hover);
+}
+.tgg-select-item[data-selected] {
+  color: var(--tg-grid-accent-ink);
+  font-weight: 500;
+}
+
+/* ------------------------------------------------------------------ floating selection bar */
+.tgg-selbar {
+  position: absolute;
+  left: 50%;
+  bottom: 68px;
+  z-index: var(--tg-grid-z-bar);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 24px);
+  padding: 6px 6px 6px 12px;
+  transform: translateX(-50%);
+  border-radius: 12px;
+  background: var(--tg-grid-raised);
+  border: 1px solid var(--tg-grid-border);
+  box-shadow: var(--tg-grid-shadow-bar);
+  animation: tgg-bar-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes tgg-bar-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+.tgg-sel-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tgg-sel-sep {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  background: var(--tg-grid-border);
+  margin: 0 4px;
+}
+.tgg-selbar .tgg-btn {
+  height: 32px;
+}
+.tgg-selbar .tgg-btn[data-tone='danger'] {
+  color: var(--tg-grid-danger);
+}
+.tgg-selbar .tgg-btn[data-tone='danger']:hover {
+  background: var(--tg-grid-danger-tint);
+}
+.tgg-sel-icon {
+  display: inline-flex;
+  flex: none;
+}
+.tgg-sel-word {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ------------------------------------------------------------------ states */
+.tgg-bone {
+  display: block;
+  height: 12px;
+  max-width: 100%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--tg-grid-bone) 0%, var(--tg-grid-bone-shine) 50%, var(--tg-grid-bone) 100%);
+  background-size: 200% 100%;
+  animation: tgg-bone 1.4s ease-in-out infinite;
+}
+.tgg-bone-box {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+.tgg-bone-dot {
+  width: 18px;
+  margin: 0 auto;
+}
+@keyframes tgg-bone {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.tgg-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 320px;
+  padding: 64px 24px;
+  text-align: center;
+  position: sticky;
+  left: 0;
+  width: min(100%, 100vw);
+}
+.tgg-msg-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 8px;
+  border-radius: 14px;
+  background: var(--tg-grid-subtle);
+  color: var(--tg-grid-text-secondary);
+  border: 1px solid var(--tg-grid-border-subtle);
+}
+.tgg-msg[data-kind='error'] .tgg-msg-icon {
+  background: var(--tg-grid-danger-tint);
+  color: var(--tg-grid-danger);
+  border-color: transparent;
+}
+/* The message title is not a heading: the status role reads it, and a fixed
+   level would break the page's heading order. */
+.tgg-msg .tgg-msg-title {
+  margin: 0;
+  max-width: none;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--tg-grid-text);
+}
+.tgg-msg p {
+  margin: 0 0 12px;
+  max-width: 360px;
+  color: var(--tg-grid-text-secondary);
+}
+.tgg-msg-row {
+  display: flex;
+  gap: 8px;
+}
+.tgg-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tgg-progress::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  border-radius: 999px;
+  background: var(--tg-grid-accent);
+  animation: tgg-progress 1s ease-in-out infinite;
+}
+@keyframes tgg-progress {
+  from {
+    left: -40%;
+  }
+  to {
+    left: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tgg-selbar,
+  .tgg-bone {
+    animation: none;
+  }
+  .tgg-progress::after {
+    animation: none;
+    left: 0;
+    width: 100%;
+    opacity: 0.6;
+  }
+}
+
+/* ------------------------------------------------------------------ phone (640 px wide or less; data-phone is set by the grid) */
+.tg-grid[data-phone] .tgg-topbar {
+  height: 56px;
+  gap: 6px;
+}
+.tg-grid[data-phone] .tgg-title {
+  font-size: 17px;
+}
+.tg-grid[data-phone] .tgg-phone-tools .tgg-search {
+  flex: 1;
+  width: auto;
+  height: 44px;
+}
+.tg-grid[data-phone] .tgg-phone-tools .tgg-btn,
+.tg-grid[data-phone] .tgg-actions .tgg-btn {
+  height: 44px;
+  flex: none;
+}
+.tg-grid[data-phone] .tgg-frame {
+  margin: 0;
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+.tg-grid[data-phone] .tgg-row-menu {
+  width: 44px;
+  height: 44px;
+}
+.tg-grid[data-phone] .tgg-pager {
+  height: 56px;
+  padding: 0 12px;
+  gap: 8px;
+}
+.tg-grid[data-phone] .tgg-page {
+  min-width: 44px;
+  height: 44px;
+}
+/* The bar spans the width with short words and no action icons, so "3 selected",
+   three actions and the close button fit at 390 px without cut words. */
+.tg-grid[data-phone] .tgg-selbar {
+  left: 12px;
+  right: 12px;
+  max-width: none;
+  transform: none;
+  gap: 2px;
+  padding: 6px;
+  animation: none;
+}
+.tg-grid[data-phone] .tgg-selbar .tgg-btn {
+  min-width: 0;
+  height: 44px;
+  padding: 0 8px;
+  flex: 0 1 auto;
+}
+.tg-grid[data-phone] .tgg-sel-count {
+  padding: 0 4px 0 2px;
+  gap: 6px;
+  flex: none;
+}
+.tg-grid[data-phone] .tgg-sel-sep {
+  display: none;
+}
+.tg-grid[data-phone] .tgg-sel-clear {
+  flex: none;
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+  margin-left: auto;
+}

@@ -1,0 +1,17 @@
+{
+  // The published build: plain tsc, one .js + .d.ts per source file, so the
+  // "use client" line stays at the top of each client file (a bundler would
+  // merge files and lose it). No tests, no demo in dist/.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "declarationMap": false,
+    "sourceMap": false,
+    "outDir": "dist",
+    "rootDir": "src",
+    "types": ["react"]
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "exclude": ["node_modules", "dist", "src/**/*.test.ts", "src/**/*.test.tsx"]
+}
