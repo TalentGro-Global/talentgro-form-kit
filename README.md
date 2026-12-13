@@ -92,11 +92,19 @@ pnpm lint
 
 Every pull request runs the same checks (`.github/workflows/ci.yml`).
 
+## A second package here: @talentgro/data-grid
+
+`packages/data-grid` holds `@talentgro/data-grid`, the shared table for every
+TalentGro product. The repo is a pnpm workspace: the form kit stays at the
+root, unchanged. See [packages/data-grid/README.md](./packages/data-grid/README.md).
+CI checks both packages; the publish workflow asks which one to publish.
+
 ## Release
 
 1. Change the kit and bump `"version"` in `package.json` (see below).
 2. Open a PR, wait for green, merge into `main`.
-3. GitHub, Actions, **Publish to npm**, Run workflow (on `main`). It builds,
+3. GitHub, Actions, **Publish to npm**, Run workflow (on `main`), package
+   `form-kit` (or `data-grid` for the table package). It builds,
    tests, packs, checks that npm still trusts the workflow, then publishes with
    provenance. If that version is already on npm it stops with a clear message
    and publishes nothing (the trust check still runs, so a run on an unchanged

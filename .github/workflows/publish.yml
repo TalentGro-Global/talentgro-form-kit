@@ -1,19 +1,30 @@
 name: Publish to npm
 
-# Publishes @talentgro/form-kit to npmjs.com. Started by hand only: Actions ->
-# "Publish to npm" -> Run workflow, on main after the version bump is merged.
-# Never on a push or a PR, so nothing is published by accident.
+# Publishes one package of this repo to npmjs.com: @talentgro/form-kit (the
+# repo root) or @talentgro/data-grid (packages/data-grid). Started by hand
+# only: Actions -> "Publish to npm" -> Run workflow, pick the package, on main
+# after its version bump is merged. Never on a push or a PR, so nothing is
+# published by accident.
 #
 # How it signs in: npm trusted publishing (OIDC). npm trusts this exact file
 # (publish.yml) in this repo, set once on npmjs.com under the package's
-# Settings, Trusted Publisher. There is NO npm token secret. Releases carry
+# Settings, Trusted Publisher (set it for each package). There is NO npm
+# token secret. Releases carry
 # provenance (npm shows where and how each version was built).
 #
 # Runner: GitHub's ubuntu-latest. npm trusted publishing accepts only
 # GitHub-hosted runners; they are free for public repos.
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Which package to publish
+        type: choice
+        options:
+          - form-kit
+          - data-grid
+        default: form-kit
 
 permissions:
   contents: read
@@ -25,7 +36,7 @@ concurrency:
 
 jobs:
   publish:
-    name: Build, test and publish @talentgro/form-kit
+    name: Build, test and publish @talentgro/${{ inputs.package }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -39,21 +50,42 @@ jobs:
       # Trusted publishing needs npm CLI 11.5.1 or newer. Pinned, not "latest".
       - name: npm CLI for trusted publishing
         run: npm install -g npm@11.21.3
+      - name: Pick the package folder
+        id: pick
+        env:
+          PACKAGE: ${{ inputs.package }}
+        run: |
+          case "$PACKAGE" in
+            form-kit) DIR="." ;;
+            data-grid) DIR="packages/data-grid" ;;
+            *) echo "::error::Unknown package: $PACKAGE"; exit 1 ;;
+          esac
+          NAME="$(node -p "require('./$DIR/package.json').name")"
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "Publishing $NAME from $DIR"
       - name: Install
         run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Lint and types
+        working-directory: ${{ steps.pick.outputs.dir }}
         run: pnpm lint && pnpm typecheck
       - name: Test
+        working-directory: ${{ steps.pick.outputs.dir }}
         run: pnpm test
       - name: Build
+        working-directory: ${{ steps.pick.outputs.dir }}
         run: pnpm build
       - name: Pack
         id: pack
+        working-directory: ${{ steps.pick.outputs.dir }}
+        env:
+          NAME: ${{ steps.pick.outputs.name }}
         run: |
           pnpm pack
-          TARBALL="$(ls talentgro-form-kit-*.tgz | head -n 1)"
+          PREFIX="$(echo "$NAME" | sed 's|^@||; s|/|-|')"
+          TARBALL="$(ls "$PREFIX"-*.tgz | head -n 1)"
           VERSION="$(node -p "require('./package.json').version")"
-          echo "tarball=$TARBALL" >> "$GITHUB_OUTPUT"
+          echo "tarball=$PWD/$TARBALL" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Packed $TARBALL (version $VERSION):"
           tar -tzf "$TARBALL"
@@ -62,6 +94,8 @@ jobs:
       # sign-in npm publish uses (GitHub OIDC token exchanged at npm). The
       # short-lived npm token it gets back is never printed or used.
       - name: Check the npm trusted publisher link
+        env:
+          NAME: ${{ steps.pick.outputs.name }}
         run: |
           node --input-type=module -e '
             const req = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
@@ -72,25 +106,27 @@ jobs:
               console.log("::error::GitHub gave no sign-in token. The job needs permissions: id-token: write.");
               process.exit(1);
             }
-            const ex = await fetch("https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/@talentgro%2fform-kit", {
+            const name = process.env.NAME;
+            const ex = await fetch(`https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/${name.replace("/", "%2f")}`, {
               method: "POST",
               headers: { Authorization: `Bearer ${idBody.value}` },
             });
             const body = await ex.json().catch(() => ({}));
             if (!ex.ok || !body.token) {
-              console.log(`::error::npm refused the sign-in (HTTP ${ex.status}: ${body.message ?? body.error ?? "no message"}). On npmjs.com, @talentgro/form-kit, Settings, Trusted Publisher must list GitHub Actions, TalentGro-Global/talentgro-form-kit, publish.yml, no environment.`);
+              console.log(`::error::npm refused the sign-in (HTTP ${ex.status}: ${body.message ?? body.error ?? "no message"}). On npmjs.com, ${name}, Settings, Trusted Publisher must list GitHub Actions, TalentGro-Global/talentgro-form-kit, publish.yml, no environment.`);
               process.exit(1);
             }
             console.log("npm trusts this workflow: the trusted publisher link works.");
           '
       - name: Publish (skip when this version is already on npm)
         env:
+          NAME: ${{ steps.pick.outputs.name }}
           VERSION: ${{ steps.pack.outputs.version }}
           TARBALL: ${{ steps.pack.outputs.tarball }}
         run: |
-          if npm view "@talentgro/form-kit@$VERSION" version >/dev/null 2>&1; then
-            echo "::notice::@talentgro/form-kit@$VERSION is already on npm. Nothing published. Bump \"version\" in package.json, merge, then run this again."
+          if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+            echo "::notice::$NAME@$VERSION is already on npm. Nothing published. Bump \"version\" in its package.json, merge, then run this again."
             exit 0
           fi
           npm publish "$TARBALL" --access public --provenance
-          echo "::notice::Published @talentgro/form-kit@$VERSION"
+          echo "::notice::Published $NAME@$VERSION"

@@ -50,5 +50,6 @@ export default defineConfig([
       'react-hooks/refs': 'off',
     },
   },
-  globalIgnores(['node_modules/**', 'dist/**', '*.tgz']),
+  // packages/* lint themselves (each has its own config and `lint` script).
+  globalIgnores(['node_modules/**', 'dist/**', '*.tgz', 'packages/**']),
 ]);

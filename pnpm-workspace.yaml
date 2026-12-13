@@ -1,0 +1,5 @@
+# Two packages in one repo: the form kit (the repo root, unchanged) and the
+# shared table, packages/data-grid. Each builds, tests and publishes on its own.
+packages:
+  - "."
+  - "packages/*"
