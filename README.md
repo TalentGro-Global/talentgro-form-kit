@@ -26,7 +26,7 @@ The app must also have these (the kit uses the app's copy):
 
 ```tsx
 // 1. The components
-import { KitCard, KitTextInput, KitEmail, FormKitProvider } from "@talentgro/form-kit";
+import { KitCard, KitTextInput, KitEmailHint, FormKitProvider } from "@talentgro/form-kit";
 
 // 2. The colours and tokens (once, in the root layout or global CSS)
 import "@talentgro/form-kit/styles.css";
